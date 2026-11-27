@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Terminal</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin:0; background:#020402; color:#00ff65;
+  font-family:monospace; min-height:100vh; padding:16px;
+  overflow-x:hidden;
+}
+.screen {
+  max-width:600px; margin:auto; border:1px solid #00ff6540;
+  padding:18px; background:#050905;
+  box-shadow:0 0 25px #00ff6510;
+  position:relative;
+}
+h2 { text-align:center; letter-spacing:3px; font-size:20px; }
+.small { color:#377b4c; font-size:11px; text-align:center; }
+#logs { height:330px; overflow:hidden; border-top:1px solid #164522;
+  border-bottom:1px solid #164522; padding:10px 0; }
+.line { font-size:12px; margin:8px 0; word-break:break-word; }
+.glitch { animation:glitch .18s 3; }
+@keyframes glitch {
+  0% { transform:translate(0); filter:none; }
+  25% { transform:translate(-3px,1px); filter:hue-rotate(90deg); }
+  50% { transform:translate(3px,-1px); opacity:.45; }
+  75% { transform:translate(-2px,0); filter:contrast(2); }
+  100% { transform:translate(0); filter:none; opacity:1; }
+}
+.warning {
+  display:none; color:#ff3434; border:1px solid #ff3434;
+  padding:12px; margin:12px 0; text-align:center;
+  animation:blink .4s infinite alternate;
+}
+@keyframes blink { from {opacity:.45} to {opacity:1} }
+.progress-wrap { border:1px solid #00ff65; padding:4px; margin-top:15px; }
+.bar { height:13px; width:0; background:#00ff65; box-shadow:0 0 12px #00ff65; }
+#percent { text-align:right; font-size:22px; margin-top:8px; }
+#final { display:none; text-align:center; margin-top:25px; }
+.access { font-size:clamp(22px,7vw,34px); text-shadow:0 0 12px #00ff65; }
+.sub { letter-spacing:3px; margin-top:10px; }
+button {
+  width:100%; padding:14px; background:#020402;
+  color:#00ff65; border:1px solid #00ff65;
+  font:inherit; letter-spacing:3px; margin-top:18px;
+}
+button:disabled { opacity:.5; }
+.overlay {
+  position:absolute; inset:0; pointer-events:none; opacity:.08;
+  background:repeating-linear-gradient(
+    transparent 0px, transparent 3px,
+    #7dff8b 4px
+  );
+}
+.footer { font-size:10px; color:#386b45; text-align:center; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+<div class="overlay"></div>
+<h2>◈ SYSTEM TERMINAL ◈</h2>
+<div class="small">REMOTE SESSION SIMULATION</div>
+
+<div id="logs">
+  <div class="line">> Initializing interface...</div>
+  <div class="line">> Awaiting connection.</div>
+</div>
+
+<div class="warning" id="warning">
+  ⚠ SYSTEM WARNING ⚠<br>
+  UNUSUAL ACTIVITY DETECTED
+</div>
+
+<div class="progress-wrap">
+  <div class="bar" id="bar"></div>
+</div>
+<div id="percent">0%</div>
+
+<div id="final">
+  <div class="access">ACCESS GRANTED</div>
+  <div class="sub">SESSION ESTABLISHED</div>
+</div>
+
+<button id="start" onclick="start()">CONNECT</button>
+<div class="footer">ALERT! ALERT! ALERT!</div>
+</div>
+
+<script>
+const logs = document.getElementById("logs");
+const bar = document.getElementById("bar");
+const percent = document.getElementById("percent");
+const warning = document.getElementById("warning");
+const final = document.getElementById("final");
+const screen = document.getElementById("screen");
+const startBtn = document.getElementById("start");
+
+const messages = [
+  "Initializing connection protocols...",
+  "Preparing virtual session...",
+  "Checking simulated security layers...",
+  "Establishing encrypted tunnel...",
+  "Running network diagnostics...",
+  "Mapping virtual nodes...",
+  "Analyzing system response...",
+  "Loading directory index (demo)...",
+  "Checking sample data blocks...",
+  "Verifying virtual permissions...",
+  "Decrypting test packets...",
+  "Rebuilding session cache...",
+  "Running integrity checks...",
+  "Synchronizing terminal...",
+  "Finalizing session..."
+];
+
+const fakeFiles = [
+  "sample_image_01.jpg",
+  "demo_video_02.mp4",
+  "test_document.pdf",
+  "backup_sample.zip",
+  "system_cache.tmp",
+  "virtual_data.bin",
+  "scan_result.log",
+  "test_archive.dat",
+  "sample_folder/index",
+  "demo_payload.txt"
+];
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function addLine(text) {
+  const line = document.createElement("div");
+  line.className = "line";
+  line.textContent = "> " + text;
+  logs.appendChild(line);
+  logs.scrollTop = logs.scrollHeight;
+}
+
+async function start() {
+  startBtn.disabled = true;
+  startBtn.style.display = "none";
+  logs.innerHTML = "";
+  final.style.display = "none";
+  warning.style.display = "none";
+  bar.style.width = "0%";
+  percent.textContent = "0%";
+
+  let progress = 0;
+
+  for (let i = 0; i < messages.length; i++) {
+    addLine(messages[i]);
+
+    // Occasional visual glitch
+    if (Math.random() < 0.28) {
+      screen.classList.add("glitch");
+      await wait(250);
+      screen.classList.remove("glitch");
+    }
+
+    // Random progress jumps, pauses, and slower stretches
+    let step = Math.floor(Math.random() * 8) + 2;
+    progress = Math.min(96, progress + step);
+    bar.style.width = progress + "%";
+    percent.textContent = progress + "%";
+
+    await wait(1200 + Math.random() * 1700);
+
+    // Warning midway through the sequence
+    if (i === 7) {
+      warning.style.display = "block";
+      screen.classList.add("glitch");
+      await wait(900);
+      screen.classList.remove("glitch");
+    }
+
+    // Show generic demo file names only
+    if (i === 8) {
+      addLine("Displaying sample file index...");
+      for (let j = 0; j < fakeFiles.length; j++) {
+        addLine(fakeFiles[j] + "  [DEMO]");
+        await wait(350 + Math.random() * 350);
+      }
+    }
+  }
+
+  // Finish
+  progress = 100;
+  bar.style.width = "100%";
+  percent.textContent = "100%";
+  addLine("Simulation sequence complete.");
+
+  await wait(1000);
+  final.style.display = "block";
+  screen.classList.add("glitch");
+  await wait(600);
+  screen.classList.remove("glitch");
+}
+</script>
+</body>
+</html>
